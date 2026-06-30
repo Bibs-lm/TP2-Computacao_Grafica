@@ -8,7 +8,7 @@
 ## 🌐 Demonstração Online
 
 <p align="center">
-  <a href="[https://bibs-lm.github.io/Computacao-Grafica/](https://bibs-lm.github.io/Tp2-Computacao_Grafica/)" target="_blank">
+  <a href="https://bibs-lm.github.io/Tp2-Computacao_Grafica/" target="_blank">
     <img src="https://img.shields.io/badge/Acessar%20Projeto-Online-5fb6aa?style=for-the-badge">
   </a>
   &nbsp;
