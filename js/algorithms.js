@@ -1,17 +1,12 @@
 /**
  * Algoritmos — Computação Gráfica TP2
  * =====================================
- * TP1 (mantidos): DDA, Bresenham (reta), Bresenham (circunferência),
+ * TP1: DDA, Bresenham (reta), Bresenham (circunferência),
  *                 Cohen–Sutherland, Liang–Barsky
- *
- * TP2 (novos):
+ * TP2:
  *   Curva 1 — Hermite Cúbica
  *   Curva 2 — Interpolada Cúbica via matriz M_I
  */
-
-/* ═══════════════════════════════════════════════════════════════
-   PARTE 1 — ALGORITMOS DO TP1
-   ═══════════════════════════════════════════════════════════════ */
 
 /**
  * DDA (Digital Differential Analyzer)
@@ -144,10 +139,6 @@ function liangBarskyClip(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
   return {ok:true, x0:x0+u1*dx, y0:y0+u1*dy, x1:x0+u2*dx, y1:y0+u2*dy};
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-    CURVAS PARAMÉTRICAS
-   ══════════════════════════════════════════════════════════════
 /* ───────────────────────────────────────────────────────────────
     HERMITE CÚBICA
    ───────────────────────────────────────────────────────────────
