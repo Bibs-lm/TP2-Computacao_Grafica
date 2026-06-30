@@ -12,11 +12,10 @@
  *   Angel, E. "Interactive Computer Graphics", 5ª ed. Addison-Wesley, 2008.
  *   Caps. 10-11 — Curves and Surfaces. (base dos slides da disciplina)
  *
- * Autora: Gabriela Lacerda
  */
 
 /* ═══════════════════════════════════════════════════════════════
-   PARTE 1 — ALGORITMOS DO TP1 (sem alterações)
+   PARTE 1 — ALGORITMOS DO TP1
    ═══════════════════════════════════════════════════════════════ */
 
 /**
@@ -168,7 +167,6 @@ function liangBarskyClip(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
 
 /* ───────────────────────────────────────────────────────────────
    CURVA 1 — HERMITE CÚBICA
-   Slides CG_13, páginas 21-24
    ───────────────────────────────────────────────────────────────
 
    MODELO MATEMÁTICO
@@ -275,7 +273,6 @@ function hermiteCubic(pts) {
 
 /* ───────────────────────────────────────────────────────────────
    CURVA 2 — INTERPOLADA CÚBICA (matriz M_I)
-   Slides CG_13, páginas 12-16
    ───────────────────────────────────────────────────────────────
 
    MODELO MATEMÁTICO
