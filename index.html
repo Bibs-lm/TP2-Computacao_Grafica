@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Computação Gráfica — Algoritmos e Curvas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <h1 class="app-title">Computação Gráfica</h1>
+        <p class="app-subtitle">Rasterização · Transformações · Recorte · Curvas Paramétricas</p>
+      </header>
+
+      <div class="app-grid">
+        <div class="workspace">
+          <header class="top-tools">
+            <span class="hint">Escolha uma ferramenta e clique no canvas para desenhar</span>
+
+            <div class="tool-section">
+              <span class="tool-section-label">Rasterização</span>
+              <div class="btn-row btn-row--5">
+                <button type="button" class="tool-btn" data-tool="dda" title="Reta — DDA">DDA</button>
+                <button type="button" class="tool-btn" data-tool="bresenham" title="Reta — Bresenham">Bresenham</button>
+                <button type="button" class="tool-btn" data-tool="circunferencia" title="Circunferência — Bresenham">Circunferência</button>
+                <button type="button" class="tool-btn" data-tool="recorte-cs" title="Recorte — Cohen–Sutherland">Recorte C-S</button>
+                <button type="button" class="tool-btn" data-tool="recorte-lb" title="Recorte — Liang–Barsky">Recorte L-B</button>
+              </div>
+            </div>
+
+            <div class="tool-section">
+              <span class="tool-section-label">Curvas Paramétricas</span>
+              <div class="btn-row btn-row--2">
+                <button type="button" class="tool-btn tool-btn--hermite" data-tool="hermite"
+                        title="Curva de Hermite Cúbica — 4 cliques: início, fim, alça ini, alça fim">
+                  Hermite Cúbica
+                </button>
+                <button type="button" class="tool-btn tool-btn--interp" data-tool="interpolada"
+                        title="Curva Interpolada Cúbica via M_I — 4 cliques: p0, p1, p2, p3">
+                  Interpolada Cúbica
+                </button>
+              </div>
+              <p class="curve-instructions">
+                Clique <strong>4×</strong> no canvas para definir os pontos de controle. &nbsp;
+                <span class="hermite-hint">Hermite: início → fim → alça-ini → alça-fim</span> &nbsp;|&nbsp;
+                <span class="interp-hint">Interpolada: p<sub>0</sub> → p<sub>1</sub> → p<sub>2</sub> → p<sub>3</sub></span>
+              </p>
+            </div>
+          </header>
+
+          <div class="canvas-wrap">
+            <div class="canvas-toolbar" aria-label="Histórico do quadro">
+              <button type="button" id="btn-undo" class="canvas-icon-btn" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">
+                <span class="canvas-icon-btn__glyph" aria-hidden="true">↶</span>
+              </button>
+              <button type="button" id="btn-redo" class="canvas-icon-btn" title="Refazer (Ctrl+Y)" aria-label="Refazer">
+                <span class="canvas-icon-btn__glyph" aria-hidden="true">↷</span>
+              </button>
+            </div>
+            <canvas id="canvas" width="900" height="560" aria-label="Área de desenho"></canvas>
+            <span class="canvas-label">Drawing Board</span>
+          </div>
+
+          <footer class="bottom-tools">
+            <button type="button" class="tool-btn wide" data-tool="select">Selecionar</button>
+            <a href="docs/documentacao.pdf" target="_blank" class="doc-link" title="Abrir documentação completa">📄 Documentação</a>
+            <button type="button" class="tool-btn wide secondary" id="btn-clear">Limpar</button>
+          </footer>
+        </div>
+
+        <aside class="sidebar">
+          <h2 class="sidebar-title">Transformações</h2>
+          <p class="sidebar-note sidebar-note--plain">Selecione um objeto para aplicar.</p>
+
+          <section class="panel-block">
+            <h3>Reflexão</h3>
+            <button type="button" class="btn-refl" id="refl-x">Reflexão X</button>
+            <button type="button" class="btn-refl" id="refl-y">Reflexão Y</button>
+            <button type="button" class="btn-refl" id="refl-xy">Reflexão XY</button>
+          </section>
+
+          <section class="panel-block">
+            <h3>Rotação</h3>
+            <label class="field-label" for="input-rot">Graus <span id="val-rot">0</span>°</label>
+            <input type="number" id="input-rot" class="num-input num-input--block" min="-180" max="180" step="1" value="0" inputmode="numeric" />
+            <button type="button" class="btn-apply" id="apply-rot">Rodar</button>
+          </section>
+
+          <section class="panel-block">
+            <h3>Translação</h3>
+            <label class="field-label" for="input-dx">Δx <span id="val-dx">0</span></label>
+            <input type="number" id="input-dx" class="num-input num-input--block" min="-200" max="200" step="1" value="0" inputmode="numeric" />
+            <label class="field-label" for="input-dy">Δy <span id="val-dy">0</span></label>
+            <input type="number" id="input-dy" class="num-input num-input--block" min="-200" max="200" step="1" value="0" inputmode="numeric" />
+            <button type="button" class="btn-apply" id="apply-trans">Transladar</button>
+          </section>
+
+          <section class="panel-block">
+            <h3>Escala</h3>
+            <label class="field-label" for="input-sx">Sx <span id="val-sx">1.00</span></label>
+            <input type="number" id="input-sx" class="num-input num-input--block" min="0.05" max="3" step="0.01" value="1" inputmode="decimal" />
+            <label class="field-label" for="input-sy">Sy <span id="val-sy">1.00</span></label>
+            <input type="number" id="input-sy" class="num-input num-input--block" min="0.05" max="3" step="0.01" value="1" inputmode="decimal" />
+            <button type="button" class="btn-apply" id="apply-scale">Escalar</button>
+          </section>
+
+          <section class="panel-block legend-block">
+            <h3>Legenda</h3>
+            <div class="legend-item"><span class="legend-dot" style="background:#2e7d32"></span> DDA</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ef6c00"></span> Bresenham</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#0d47a1"></span> Circunferência</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#546e7a"></span> Recorte C-S / L-B</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#7b1fa2"></span> Hermite Cúbica</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#c62828"></span> Interpolada Cúbica</div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="app-credits">
+        <p class="app-credits__line">Computação Gráfica · PUC Minas</p>
+        <p class="app-credits__line app-credits__author">Gabriela Lacerda Muniz</p>
+      </footer>
+    </div>
+
+    <script src="js/algorithms.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
