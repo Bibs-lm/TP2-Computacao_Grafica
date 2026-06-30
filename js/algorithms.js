@@ -7,15 +7,10 @@
  * TP2 (novos):
  *   Curva 1 — Hermite Cúbica  (slides CG_13, slides 21-24)
  *   Curva 2 — Interpolada Cúbica via matriz M_I  (slides CG_13, slides 12-16)
- *
- * Referência principal:
- *   Angel, E. "Interactive Computer Graphics", 5ª ed. Addison-Wesley, 2008.
- *   Caps. 10-11 — Curves and Surfaces. (base dos slides da disciplina)
- *
  */
 
 /* ═══════════════════════════════════════════════════════════════
-   PARTE 1 — ALGORITMOS DO TP1
+   PARTE 1 — ALGORITMOS DO TP1 (sem alterações)
    ═══════════════════════════════════════════════════════════════ */
 
 /**
@@ -152,83 +147,18 @@ function liangBarskyClip(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
 
 /* ═══════════════════════════════════════════════════════════════
    PARTE 2 — CURVAS PARAMÉTRICAS DO TP2
-   ═══════════════════════════════════════════════════════════════
-
-   Referência dos slides:
-     CG_13_Curvas  — Forma de Hermite (slides 21-24)
-                   — Curva Interpolada Cúbica (slides 12-16)
-     CG_14_Curvas2 — B-Spline (referência complementar)
-
-   Livro base:
-     Angel, E. "Interactive Computer Graphics", 5ª ed.
-     Addison-Wesley, 2008. Caps. 10-11.
-   ═══════════════════════════════════════════════════════════════ */
-
-
+   ══════════════════════════════════════════════════════════════
 /* ───────────────────────────────────────────────────────────────
    CURVA 1 — HERMITE CÚBICA
    ───────────────────────────────────────────────────────────────
-
-   MODELO MATEMÁTICO
-   -----------------
-   A curva de Hermite cúbica é definida por QUATRO condições:
-     • p(0)  = p0   → ponto inicial
-     • p(1)  = p3   → ponto final
-     • p'(0) = dp0  → tangente no início
-     • p'(1) = dp1  → tangente no fim
-
-   Representando p(u) = c0 + c1·u + c2·u² + c3·u³, aplicamos
-   as condições nos extremos u=0 e u=1 e nas derivadas:
-
-       p(0)  = c0                    = p0
-       p(1)  = c0 + c1 + c2 + c3    = p3
-       p'(0) = c1                   = dp0
-       p'(1) = c1 + 2c2 + 3c3      = dp1
-
-   Resolvendo o sistema obtemos a MATRIZ DE HERMITE M_H:
-
-       ┌ c0 ┐          ┌  1  0  0  0 ┐   ┌ p0  ┐
-       │ c1 │ = M_H ·  │  0  0  1  0 │ · │ p3  │
-       │ c2 │          │ -3  3 -2 -1 │   │ dp0 │
-       └ c3 ┘          └  2 -2  1  1 ┘   └ dp1 ┘
-
-   Portanto: p(u) = u^T · M_H · q,  onde q = [p0, p3, dp0, dp1]^T
-
-   Expandindo as FUNÇÕES DE MISTURA (blending functions) b(u):
-       b0(u) =  2u³ - 3u² + 1     (vale 1 em u=0, 0 em u=1)
-       b1(u) = -2u³ + 3u²         (vale 0 em u=0, 1 em u=1)
-       b2(u) =   u³ - 2u² + u     (derivada 1 em u=0, 0 em u=1)
-       b3(u) =   u³ -  u²         (derivada 0 em u=0, 1 em u=1)
-
-   Logo:
-       p(u) = b0(u)·p0 + b1(u)·p3 + b2(u)·dp0 + b3(u)·dp1
-
-   COMO USAMOS NO TP2
-   -------------------
-   O usuário clica 4 pontos:
-     [0] = ponto inicial  p0
-     [1] = ponto final    p3
-     [2] = alça de tangente inicial  → dp0 = (pts[2] - pts[0]) * 3
-     [3] = alça de tangente final    → dp1 = (pts[3] - pts[1]) * 3
-
-   Esse mapeamento é fiel ao slide 26 de CG_13: "p'(0) ≈ 3(p1-p0)".
-
-   REFINAMENTO
-   -----------
-   Estimamos o número de passos pelo comprimento do segmento p0→p3
-   mais os módulos das tangentes (que indicam "tensão" da curva),
-   garantindo densidade de pixel adequada para qualquer escala.
-
-   @param {Array<{x,y}>} pts  4 pontos: [p0, p3, tangIni, tangFim]
-   @returns {Array<{x,y}>} pixels rasterizados
 */
 function hermiteCubic(pts) {
   if (pts.length < 4) return [];
 
-  const p0  = pts[0];   // ponto inicial
-  const p3  = pts[1];   // ponto final
-  const th0 = pts[2];   // "alça" que define tangente inicial
-  const th1 = pts[3];   // "alça" que define tangente final
+  const p0  = pts[0];
+  const p3  = pts[1];
+  const th0 = pts[2];   // tangente inicial
+  const th1 = pts[3];   // tangente final
 
   // Vetores tangentes: dp0 = 3*(th0 - p0),  dp1 = 3*(th1 - p3)
   // Fator 3 vem da aproximação de Bézier usada nos slides (slide 26-27 CG_13)
@@ -274,57 +204,6 @@ function hermiteCubic(pts) {
 /* ───────────────────────────────────────────────────────────────
    CURVA 2 — INTERPOLADA CÚBICA (matriz M_I)
    ───────────────────────────────────────────────────────────────
-
-   MODELO MATEMÁTICO
-   -----------------
-   A curva interpolada cúbica PASSA pelos 4 pontos de controle
-   p0, p1, p2, p3, avaliados em u = 0, 1/3, 2/3, 1 respectivamente.
-
-   Impondo essas 4 condições em p(u) = c0 + c1·u + c2·u² + c3·u³:
-
-       p0 = p(0)   = c0
-       p1 = p(1/3) = c0 + c1/3 + c2/9  + c3/27
-       p2 = p(2/3) = c0 + 2c1/3+ 4c2/9 + 8c3/27
-       p3 = p(1)   = c0 + c1   + c2    + c3
-
-   Em forma matricial:  p = A · c  →  c = A⁻¹ · p = M_I · p
-
-   A MATRIZ DE INTERPOLAÇÃO M_I (slide 14 de CG_13):
-
-           ┌  1     0     0     0   ┐
-           │ -5.5   9    -4.5   1   │
-   M_I  =  │  9   -22.5  18   -4.5 │
-           └ -4.5  13.5 -13.5   4.5 ┘
-
-   Portanto: p(u) = u^T · M_I · p  (forma matricial dos slides)
-
-   Expandindo as FUNÇÕES DE MISTURA b_i(u) (slide 16 de CG_13):
-       b0(u) = -4.5(u - 1/3)(u - 2/3)(u - 1)
-       b1(u) = 13.5u(u - 2/3)(u - 1)
-       b2(u) = -13.5u(u - 1/3)(u - 1)
-       b3(u) = 4.5u(u - 1/3)(u - 2/3)
-
-   Logo:
-       p(u) = b0(u)·p0 + b1(u)·p1 + b2(u)·p2 + b3(u)·p3
-
-   DIFERENÇA EM RELAÇÃO À HERMITE E BÉZIER
-   -----------------------------------------
-   • A curva PASSA por todos os 4 pontos (interpolação verdadeira),
-     diferentemente de Bézier (passa só nos extremos) e Hermite
-     (precisa de vetores tangentes explícitos).
-   • Desvantagem: as funções de mistura não são suaves fora de [0,1]
-     → oscilações de Runge possíveis com muitos segmentos.
-     (Isso é explicitamente comentado nos slides, slide 17 de CG_13.)
-
-   REFINAMENTO
-   -----------
-   Mesmo critério adaptativo das outras curvas: comprimento da
-   poligonal de controle dividido por 2, com mínimo de 32 passos.
-   Entre pares de pontos consecutivos usamos Bresenham para
-   garantir rasterização sem buracos.
-
-   @param {Array<{x,y}>} pts  Exatamente 4 pontos que a curva interpola
-   @returns {Array<{x,y}>} pixels rasterizados
 */
 function interpolatedCubic(pts) {
   if (pts.length < 4) return [];
