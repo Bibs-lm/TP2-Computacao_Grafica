@@ -2,15 +2,15 @@
  * Algoritmos — Computação Gráfica TP2
  * =====================================
  * TP1 (mantidos): DDA, Bresenham (reta), Bresenham (circunferência),
- *                 Ponto Médio (elipse), Cohen–Sutherland, Liang–Barsky
+ *                 Cohen–Sutherland, Liang–Barsky
  *
  * TP2 (novos):
- *   Curva 1 — Hermite Cúbica  (slides CG_13, slides 21-24)
- *   Curva 2 — Interpolada Cúbica via matriz M_I  (slides CG_13, slides 12-16)
+ *   Curva 1 — Hermite Cúbica
+ *   Curva 2 — Interpolada Cúbica via matriz M_I
  */
 
 /* ═══════════════════════════════════════════════════════════════
-   PARTE 1 — ALGORITMOS DO TP1 (sem alterações)
+   PARTE 1 — ALGORITMOS DO TP1
    ═══════════════════════════════════════════════════════════════ */
 
 /**
@@ -146,10 +146,10 @@ function liangBarskyClip(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
 
 
 /* ═══════════════════════════════════════════════════════════════
-   PARTE 2 — CURVAS PARAMÉTRICAS DO TP2
+    CURVAS PARAMÉTRICAS
    ══════════════════════════════════════════════════════════════
 /* ───────────────────────────────────────────────────────────────
-   CURVA 1 — HERMITE CÚBICA
+    HERMITE CÚBICA
    ───────────────────────────────────────────────────────────────
 */
 function hermiteCubic(pts) {
@@ -161,7 +161,7 @@ function hermiteCubic(pts) {
   const th1 = pts[3];   // tangente final
 
   // Vetores tangentes: dp0 = 3*(th0 - p0),  dp1 = 3*(th1 - p3)
-  // Fator 3 vem da aproximação de Bézier usada nos slides (slide 26-27 CG_13)
+  // Fator 3 vem da aproximação de Bézier
   const dp0x = 3 * (th0.x - p0.x),  dp0y = 3 * (th0.y - p0.y);
   const dp1x = 3 * (th1.x - p3.x),  dp1y = 3 * (th1.y - p3.y);
 
@@ -178,7 +178,7 @@ function hermiteCubic(pts) {
     const u2 = u * u;
     const u3 = u2 * u;
 
-    // Funções de mistura de Hermite (slide 24 de CG_13)
+    // Funções de mistura de Hermite
     const b0 =  2*u3 - 3*u2 + 1;   // p0  : vale 1 em u=0, 0 em u=1
     const b1 = -2*u3 + 3*u2;        // p3  : vale 0 em u=0, 1 em u=1
     const b2 =    u3 - 2*u2 + u;    // dp0 : derivada 1 em u=0
@@ -200,9 +200,8 @@ function hermiteCubic(pts) {
   return pixels;
 }
 
-
 /* ───────────────────────────────────────────────────────────────
-   CURVA 2 — INTERPOLADA CÚBICA (matriz M_I)
+    INTERPOLADA CÚBICA
    ───────────────────────────────────────────────────────────────
 */
 function interpolatedCubic(pts) {
@@ -210,7 +209,7 @@ function interpolatedCubic(pts) {
 
   const [p0, p1, p2, p3] = pts;
 
-  // Número adaptativo de passos baseado no comprimento da poligonal
+  // Baseado no comprimento da poligonal
   const chord =
     Math.hypot(p1.x-p0.x, p1.y-p0.y) +
     Math.hypot(p2.x-p1.x, p2.y-p1.y) +
@@ -223,7 +222,7 @@ function interpolatedCubic(pts) {
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
 
-    // Funções de mistura b_i(u) — slide 16 de CG_13
+    // Funções de mistura b_i(u)
     // b0(u) = -4.5*(u - 1/3)*(u - 2/3)*(u - 1)
     // b1(u) =  13.5*u*(u - 2/3)*(u - 1)
     // b2(u) = -13.5*u*(u - 1/3)*(u - 1)
