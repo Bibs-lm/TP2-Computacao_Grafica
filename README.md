@@ -1,7 +1,7 @@
 # 🎨 Computação Gráfica — Algoritmos e Curvas
 
 > Trabalho prático da disciplina de **Computação Gráfica** — PUC Minas  
-> Gabriela Lacerda Muniz · 2025
+> Gabriela Lacerda Muniz · 2026
 
 ---
 
